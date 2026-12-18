@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState, lazy, Suspense } from "react";
 import type { FormEvent } from "react";
@@ -20,11 +20,137 @@ const LazyVideoConference = lazy(() =>
     default: VideoConference,
   }))
 );
-const CLASSROOM_API_BASE_URL =
-  typeof window !== "undefined" &&
-  window.location.hostname === "morranjbar92-web.github.io"
-    ? "https://english-learning-project.onrender.com"
-    : "";
+// API base for the LiveKit classroom backend.
+//
+// The app always runs under the Next.js base path `/english-learning-project`
+// (see next.config.ts). Next.js serves API routes at
+// `${basePath}/api/...`, so every same-origin request to those routes MUST
+// carry that prefix — otherwise the dev server (localhost:3000) returns 404
+// for `/api/classroom/token/` (which really lives at
+// `/english-learning-project/api/classroom/token/`). That 404 is the exact
+// source of the previous "پاسخ سرور JSON نیست (HTTP 404)" error.
+//
+// Resolution order:
+//  1. `NEXT_PUBLIC_CLASSROOM_API` env var (explicit override; e.g. point a
+//     static export at the Render backend).
+//  2. GitHub Pages production host → the Render backend (no API routes on
+//     static export).
+//  3. Any same-origin host (localhost dev server, or a Render server build
+//     that ships API routes) → empty origin, BUT the caller always appends
+//     the base path below, so the fetch lands on the correct API route.
+//
+// This is a compile-time-constant prefix, so it is hydration-safe (no
+// `window` read on initial paint).
+function resolveClassroomApiBaseUrl(): string {
+  const envBase = process.env.NEXT_PUBLIC_CLASSROOM_API?.trim();
+  if (envBase) return envBase.replace(/\/+$/, "");
+  if (typeof window === "undefined") return "";
+  // GitHub Pages (static export) has no API routes → hit the Render backend.
+  if (window.location.hostname === "morranjbar92-web.github.io") {
+    return "https://english-learning-project.onrender.com";
+  }
+  // Dev server (localhost) or Render server build: same-origin, but always
+  // under the basePath so the fetch reaches a real route instead of 404.
+  return "/english-learning-project";
+}
+
+// The classroom API routes live under `${basePath}/api/classroom/...`. The
+// caller must append this prefix (not just "/api/...") so it works in every
+// host. When a cross-origin base is configured (Render), the routes are NOT
+// under the basePath, so we use the bare path there.
+const CROSS_ORIGIN = resolveClassroomApiBaseUrl().startsWith("http");
+const CLASSROOM_API_BASE_URL = resolveClassroomApiBaseUrl();
+function classroomApiPath(path: string): string {
+  // Cross-origin base (Render) has no basePath; same-origin always has it.
+  const suffix = CROSS_ORIGIN ? path : `/english-learning-project${path}`;
+  return `${CLASSROOM_API_BASE_URL}${suffix}`;
+}
+
+type ApiError = {
+  kind:
+    | "network"
+    | "http"
+    | "cors"
+    | "parse"
+    | "invalid"
+    | "incomplete"
+    | "role"
+    | "unknown";
+  message: string;
+};
+
+// Turn a failed fetch into a precise, user-actionable diagnosis. Distinguishes
+// network/CORS (no response), non-JSON bodies, and specific HTTP codes so the
+// user knows *why* the classroom connection failed rather than a vague error.
+async function fetchClassroomToken(payload: unknown): Promise<{
+  token?: string;
+  url?: string;
+  role?: string;
+  roomName?: string;
+  participantName?: string;
+  error?: string;
+}> {
+  const endpoint = classroomApiPath("/api/classroom/token/");
+  let response: Response;
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    // CORS failure, offline, or DNS/hosts issue → no Response object at all.
+    throw {
+      kind: "network" as const,
+      message:
+        "به سرور کلاس آنلاین دسترسی نشد (خطای شبکه یا CORS). اینترنت را بررسی کن یا از سرور/دامن درست مطمئن شو.",
+    } satisfies ApiError;
+  }
+
+  if (response.status === 404) {
+    throw {
+      kind: "http" as const,
+      message:
+        "سرور کلاس آنلاین این مسیر را ندارد (HTTP 404). به‌احتمال زیاد API روی میزبان فعلی در دسترس نیست؛ سرور Render را راه‌اندازی کن یا دامنه API را بررسی کن.",
+    } satisfies ApiError;
+  }
+
+  const responseText = await response.text();
+  let data: {
+    error?: string;
+    token?: string;
+    url?: string;
+    role?: string;
+    roomName?: string;
+    participantName?: string;
+  };
+
+  // Detect an HTML/404 page (the classic "JSON نیست" case) and report it
+  // precisely instead of throwing on JSON.parse.
+  const looksHtml =
+    /^\s*</.test(responseText) ||
+    responseText.toLowerCase().includes("<html");
+
+  try {
+    data = JSON.parse(responseText) as typeof data;
+  } catch {
+    throw {
+      kind: looksHtml ? "http" : "parse" as const,
+      message: looksHtml
+        ? `سرور کلاس پاسخ HTML بازگشت (HTTP ${response.status})؛ مسیر API یا نمی‌شود یا از دسترس خارج است. ${response.status === 404 ? "HTTP 404 — سرور Render را بررسی کن." : ""}`
+        : `پاسخ سرور JSON معتبر نیست (HTTP ${response.status}).`,
+    } satisfies ApiError;
+  }
+
+  if (!response.ok) {
+    throw {
+      kind: "http" as const,
+      message: data.error || `ورود به کلاس ناموفق بود (HTTP ${response.status}).`,
+    } satisfies ApiError;
+  }
+
+  return data;
+}
 
 const AUDIO_CAPTURE_OPTIONS = {
   echoCancellation: true,
@@ -305,7 +431,7 @@ const publishControl = useCallback(
 
     try {
       const response = await fetch(
-        `${CLASSROOM_API_BASE_URL}/api/classroom/moderate/`,
+        classroomApiPath("/api/classroom/moderate/"),
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -777,42 +903,12 @@ export default function ClassroomClient() {
     }
 
     try {
-      const response = await fetch(
-        `${CLASSROOM_API_BASE_URL}/api/classroom/token/`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            roomName: selectedRoomName,
-            participantName: cleanedName,
-            teacherCode:
-              entryMode === "teacher" ? teacherCode.trim() : undefined,
-          }),
-        }
-      );
-
-      const responseText = await response.text();
-
-      let data: {
-        error?: string;
-        token?: string;
-        url?: string;
-        role?: string;
-        roomName?: string;
-        participantName?: string;
-      };
-
-      try {
-        data = JSON.parse(responseText);
-      } catch {
-        throw new Error(
-          `پاسخ سرور JSON نیست (HTTP ${response.status}). اتصال سرور کلاس را بررسی کن.`
-        );
-      }
-
-      if (!response.ok) {
-        throw new Error(data.error || "ورود به کلاس ناموفق بود.");
-      }
+      const data = await fetchClassroomToken({
+        roomName: selectedRoomName,
+        participantName: cleanedName,
+        teacherCode:
+          entryMode === "teacher" ? teacherCode.trim() : undefined,
+      });
 
       if (
         !data.token ||
@@ -821,15 +917,20 @@ export default function ClassroomClient() {
         !data.roomName ||
         !data.participantName
       ) {
-        throw new Error("اطلاعات اتصال کلاس از سرور کامل نیست.");
+        throw {
+          kind: "incomplete" as const,
+          message: "اطلاعات اتصال کلاس از سرور کامل نیست.",
+        } satisfies ApiError;
       }
 
       if (data.role !== entryMode) {
-        throw new Error(
-          entryMode === "teacher"
-            ? "کد معلم معتبر نیست؛ کد را بررسی کن."
-            : "ورود دانش‌آموز تأیید نشد."
-        );
+        throw {
+          kind: "role" as const,
+          message:
+            entryMode === "teacher"
+              ? "کد معلم معتبر نیست؛ کد را بررسی کن."
+              : "ورود دانش‌آموز تأیید نشد.",
+        } satisfies ApiError;
       }
 
       const inviteUrl = makeRoomLink(data.roomName, false);
@@ -852,9 +953,14 @@ export default function ClassroomClient() {
         teacherReturnUrl,
       });
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "خطای ناشناخته رخ داد."
-      );
+      const apiErr = err as Partial<ApiError> | null;
+      if (apiErr?.message) {
+        setError(apiErr.message);
+      } else {
+        setError(
+          err instanceof Error ? err.message : "خطای ناشناخته رخ داد."
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -1109,9 +1215,16 @@ export default function ClassroomClient() {
               )}
 
               {error && (
-                <p className="classroom-error" role="alert">
-                  {error}
-                </p>
+                <div className="classroom-error-block" role="alert">
+                  <p className="classroom-error">{error}</p>
+                  <button
+                    type="button"
+                    className="classroom-retry"
+                    onClick={() => void joinClass(new Event("submit") as unknown as FormEvent<HTMLFormElement>)}
+                  >
+                    ↻ تلاش دوباره
+                  </button>
+                </div>
               )}
 
               <button

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./design-system.css";
 
 :root {
   --background: #f7f8fc;
@@ -1093,4 +1094,187 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 }
 .hero-button.homepage-games-button:hover {
   filter: brightness(1.04);
+}
+
+/* LINGUAPRO PREMIUM HOMEPAGE UPGRADE */
+.course-card.lp-3d-card:hover { border-color: rgba(158,138,245,.5); }
+.course-card.lp-3d-card { background: transparent; border: 1px solid rgba(255,255,255,.65); }
+.stat-card.lp-metric { background: none; border: none; padding: 0; }
+.hero-banner { isolation: isolate; }
+
+/* LINGUAPRO LEARNING DASHBOARD CARDS */
+.progress-dashboard { padding: 22px; border: 1px solid #eceafd; border-radius: 18px; background: linear-gradient(160deg, #fff, #f8f6ff); box-shadow: var(--lp-shadow-sm); }
+.dashboard-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.dashboard-card-icon { font-size: 26px; }
+.dashboard-card small { color: #8b8aa0; font-size: 11px; line-height: 1.7; }
+.dashboard-card a span { font-size: 15px; }
+.dashboard-card { display: grid; gap: 6px; padding: 16px 14px; background: #fff; }
+.dashboard-card a { color: #5b3fd0; font-weight: 800; font-size: 14px; text-decoration: none; }
+@media (max-width: 760px) { .dashboard-cards { grid-template-columns: 1fr; } .progress-dashboard { padding: 16px; } }
+
+/* LINGUAPRO PREMIUM VOCABULARY CARDS */
+.vocab-card.lp-3d-card.is-learned { border-color: #bfe8cf; box-shadow: 0 10px 26px rgba(38,128,84,.12); }
+.vocab-card.lp-3d-card { background: linear-gradient(155deg,#ffffff,#f8f7ff); border: 1px solid #eceafd; }
+.vocab-hero::after { content:""; position:absolute; inset:0; background: radial-gradient(60% 80% at 100% 0%, rgba(103,84,232,.08), transparent 60%); pointer-events:none; }
+.vocab-card.lp-3d-card .vocab-initial { box-shadow: inset 0 -5px 10px rgba(0,0,0,.07), var(--lp-shadow-sm); }
+.vocab-hero { position: relative; overflow: hidden; }
+
+.games-skill-card.lp-3d-card { background: linear-gradient(155deg,#ffffff,#f8f7ff); border: 1px solid #eceafd; }
+/* LINGUAPRO PREMIUM GAMES HUB CARDS */
+.games-skill-card.lp-3d-card .games-skill-icon { box-shadow: inset 0 -6px 12px rgba(0,0,0,.08), var(--lp-shadow-sm); }
+.graphic-game-back-button { display:inline-flex; align-items:center; gap:.45rem; padding:.7rem 1rem; border-radius:999px; background:linear-gradient(135deg,#7c3aed,#4f46e5); color:#fff; text-decoration:none; font-weight:700; box-shadow:0 8px 22px rgba(79,70,229,.25); }
+
+/* LINGUAPRO 3D GAME PAGE (gamsgrafic) */
+.embedded-game-page .embedded-game-frame { background:#10151f; }
+.graphic-game-back-button:hover { filter:brightness(1.06); transform:translateY(-1px); }
+
+.stage-grammar-shell, .stage-lesson-shell { max-width: 780px; margin: 0 auto; }
+/* LINGUAPRO STAGE GRAMMAR */
+.stage-grammar-eyebrow { color:#7a63e6; font-weight:800; font-size:10px; letter-spacing:1.5px; }
+.stage-grammar-page, .stage-lesson-page { min-height:100vh; background:#f6f5fb; color:#2f2a4a; font-family:Tahoma, Arial, sans-serif; padding: 28px 16px 90px; }
+.stage-grammar-hero p { margin:0; color:#83819a; font-size:13px; line-height:1.9; }
+.stage-grammar-hero h1 { margin: 10px 0 6px; font-size: 24px; }
+
+.stage-grammar-hero { padding: 24px; border-radius: 20px; margin-bottom: 20px; }
+.stage-grammar-levels { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.stage-grammar-level-tab { flex: 1 1 90px; display: grid; gap: 3px; padding: 10px 12px; border: 1px solid #e6e2f4; border-radius: 12px; background: #fff; cursor: pointer; transition: border-color .2s, background .2s; }
+.stage-grammar-level-tab strong { color: #5b3fd0; font-size: 16px; }
+.stage-grammar-level-tab small { color: #83819a; font-size: 10px; }
+.stage-grammar-level-tab.active { border-color: #9e8af5; background: #efeaff; }
+.stage-grammar-level-desc { color: #83819a; font-size: 12px; margin: 0 0 14px; line-height: 1.8; }
+.stage-grammar-lessons { display: grid; gap: 10px; }
+.stage-grammar-lesson { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-align: right; cursor: pointer; width: 100%; border: 1px solid #eceafd; background: #fff; }
+.stage-grammar-lesson.is-done { border-color: #bfe8cf; background: #f4fdf8; }
+.stage-grammar-lesson.is-locked { opacity: .55; cursor: not-allowed; }
+.stage-lesson-index { flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #f0edff; color: #5b3fd0; font-weight: 800; }
+.stage-lesson-body { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.stage-lesson-body strong { color: #33305a; font-size: 14px; }
+.stage-lesson-body small { color: #8b8aa0; font-size: 11px; }
+.stage-lesson-status { flex: 0 0 auto; color: #5b3fd0; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.stage-lesson-status em { color: #21815b; font-style: normal; }
+.stage-grammar-back { display: inline-block; margin-top: 20px; color: #5b3fd0; font-size: 12px; font-weight: 700; text-decoration: none; }
+
+/* Lesson view */
+.stage-lesson-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.stage-lesson-back { border: 1px solid #e6e2f4; border-radius: 10px; background: #fff; padding: 8px 12px; color: #5b3fd0; font-size: 12px; cursor: pointer; }
+.stage-lesson-retry-note { color: #83819a; font-size: 12px; }
+.stage-lesson-page h1 { font-size: 24px; margin: 6px 0 2px; color: #2f2a4a; }
+.stage-lesson-sub { color: #8b8aa0; font-size: 12px; margin: 0 0 6px; }
+.stage-lesson-summary { color: #4c4868; font-size: 14px; margin: 0 0 18px; line-height: 1.9; }
+.stage-lesson-block { background: #fff; border: 1px solid #eceafd; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+.stage-lesson-block h2 { margin: 0 0 10px; font-size: 15px; color: #33305a; }
+.stage-lesson-block ul { margin: 0; padding-right: 18px; display: grid; gap: 8px; color: #4c4868; font-size: 13px; line-height: 1.9; }
+.stage-example { padding: 10px 12px; border-radius: 10px; background: #f8f7ff; margin-bottom: 8px; }
+.stage-example p { margin: 0; color: #33305a; font-size: 14px; }
+.stage-example small { color: #83819a; font-size: 12px; }
+.stage-mistake { padding: 10px 12px; border-radius: 10px; background: #fff6f6; border: 1px solid #fbdada; margin-bottom: 8px; }
+.stage-mistake-wrong { display: block; color: #c14e4e; font-weight: 700; }
+.stage-mistake-right { display: block; color: #21815b; font-weight: 700; }
+.stage-mistake p { color: #83819a; font-size: 12px; margin: 6px 0 0; }
+.stage-exercise-intro { color: #83819a; font-size: 12px; margin: 0 0 14px; }
+.stage-exercise { border: 1px solid #eceafd; border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+.stage-exercise.is-correct { border-color: #bfe8cf; background: #f4fdf8; }
+.stage-exercise.is-wrong { border-color: #fbdada; background: #fff6f6; }
+.stage-exercise-prompt { font-weight: 700; color: #33305a; font-size: 14px; margin: 0 0 10px; }
+.stage-choice { display: grid; gap: 8px; }
+.stage-choice-opt { text-align: left; padding: 10px 12px; border: 1px solid #e6e2f4; border-radius: 10px; background: #fff; cursor: pointer; font-size: 13px; }
+.stage-choice-opt:disabled { cursor: default; }
+.stage-choice-opt.opt-correct { border-color: #5bc89a; background: #eafcf2; }
+.stage-choice-opt.opt-wrong { border-color: #f0a6a6; background: #fff1f1; }
+.stage-fill-input { width: 100%; max-width: 240px; padding: 10px 12px; border: 1px solid #e6e2f4; border-radius: 10px; font-size: 14px; }
+.stage-exercise-feedback { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #f8f7ff; }
+.stage-exercise-feedback strong { font-size: 13px; }
+.stage-exercise-feedback p { margin: 5px 0 0; color: #6b6880; font-size: 12px; line-height: 1.8; }
+.stage-finish-btn { width: 100%; padding: 13px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #8068f4, #5944d6); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
+.stage-finish-btn:disabled { opacity: .5; cursor: not-allowed; }
+.stage-result { padding: 16px; border-radius: 12px; background: #efe9ff; text-align: center; }
+.stage-result strong { color: #5b3fd0; font-size: 16px; }
+.stage-result p { margin: 6px 0 0; color: #6b6880; font-size: 13px; }
+/* LINGUAPRO GRAPHIC GAME FULLSCREEN */
+.graphic-game-fs-button {
+  border: 0;
+  background: linear-gradient(135deg,#7c3aed,#4f46e5);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: Tahoma, Arial, sans-serif;
+  box-shadow: 0 6px 18px rgba(79,70,229,.28);
+  white-space: nowrap;
+}
+.graphic-game-fs-button:hover { filter: brightness(1.06); }
+.graphic-game-toolbar-actions { display: inline-flex; align-items: center; gap: 10px; }
+.graphic-game-quality {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 999px;
+  background: rgba(255,255,255,.06);
+  color: #f4efe3;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+}
+.graphic-game-quality span { opacity: .8; }
+.graphic-game-quality select {
+  background: rgba(0,0,0,.25);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 8px;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+  cursor: pointer;
+}
+@media (max-width: 720px) {
+  .graphic-game-quality { display: none; }
+  .graphic-game-toolbar-actions { gap: 8px; }
+}
+.embedded-game-page.is-fullscreen {
+  min-height: 100vh;
+  background: #10151f;
+}
+.embedded-game-page.is-fullscreen .embedded-game-toolbar {
+  background: rgba(16,21,31,.86);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  color: #f4efe3;
+}
+.embedded-game-page.is-fullscreen .embedded-game-toolbar strong { color: #f4efe3; }
+.embedded-game-page.is-fullscreen .embedded-game-toolbar a { color: #b6a4ff; }
+.embedded-game-page.is-fullscreen .embedded-game-frame {
+  height: calc(100vh - 58px);
+  background: #10151f;
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .embedded-game-frame { height: calc(100vh - 48px); }
+  .embedded-game-toolbar { min-height: 48px; padding: 6px 12px; }
+}
+.graphic-game-failed {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  padding: 24px;
+  background: rgba(16,21,31,.94);
+  color: #f4efe3;
+  font-family: Tahoma, Arial, sans-serif;
+  text-align: center;
+}
+.graphic-game-failed strong { font-size: 18px; }
+.graphic-game-failed p { margin: 0 auto; max-width: 420px; opacity: .85; font-size: 13px; line-height: 1.8; }
+.graphic-game-failed button {
+  margin-top: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg,#7c3aed,#4f46e5);
+  color: #fff;
+  padding: 9px 20px;
+  cursor: pointer;
+  font: 700 13px Tahoma, Arial, sans-serif;
 }

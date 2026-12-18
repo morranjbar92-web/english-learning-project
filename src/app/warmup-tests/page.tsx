@@ -1,6 +1,7 @@
 "use client";
 
 // LINGUAPRO_WARMUP_TESTS_ROUTE_V1
+import { useReveal } from "../../lib/use-reveal";
 
 const root = "/english-learning-project";
 
@@ -36,6 +37,7 @@ const skills = [
 ];
 
 export default function GamesPage() {
+  useReveal();
   return (
     <main className="games-hub-page" dir="rtl">
       <div className="games-hub-shell">
@@ -49,10 +51,10 @@ export default function GamesPage() {
           <p>مهارت موردنظرت را انتخاب کن و یادگیری را با بازی ادامه بده.</p>
         </header>
 
-        <div className="games-skill-grid">
+        <div className="games-skill-grid lp-perspective">
           {skills.map((skill) => (
             <article
-              className={`games-skill-card ${skill.ready ? "is-ready" : "is-coming"}`}
+              className={`games-skill-card lp-3d-card lp-reveal ${skill.ready ? "is-ready" : "is-coming"}`}
               key={skill.name}
             >
               <span className="games-skill-icon">{skill.icon}</span>

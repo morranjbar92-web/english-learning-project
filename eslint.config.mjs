@@ -12,6 +12,13 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Backup / scratch folders are not linted:
+    "backups/**",
+    "scripts/**",
+    "*.bak",
+    "**/*.bak",
+    "**/*.backup",
+    "src/app/.api-routes-hidden/**",
   ]),
 ]);
 

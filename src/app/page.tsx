@@ -1,8 +1,10 @@
-"use client";
+﻿"use client";
 import { awardActivity } from "../lib/linguapro-rewards";
+import { useReveal } from "../lib/use-reveal";
 
 import { useEffect, useState } from "react";
 import { vocabularyWords } from "../data/vocabulary";
+import LinguaProGuide from "./components/LinguaProGuide";
 
 const courses = [
   {
@@ -64,13 +66,25 @@ const courses = [
     {
       icon: "🕹️",
       title: "بازی گرافیکی",
-      subtitle: "ورود به بازی گرافیکی مستقل",
+      subtitle: "ورود به بازی گرافیکی سه‌بعدی",
       color: "blue",
       href: "/english-learning-project/gamsgrafic/",
     },
-  
-  
-];
+    {
+      icon: "📚",
+      title: "کتاب معلم",
+      subtitle: "کتابخانه هوشمند معلم با ورق‌زدن سه‌بعدی",
+      color: "violet",
+      href: "/english-learning-project/teacher-book/",
+    },
+    {
+      icon: "📝",
+      title: "آزمون آنلاین",
+      subtitle: "ساخت، لینک اختصاصی و نتایج آزمون معلم",
+      color: "orange",
+      href: "/english-learning-project/online-exam/",
+    },
+  ];
 
 const STORAGE_KEYS = {
   saved: "linguapro-saved-words",
@@ -196,6 +210,8 @@ export default function Home() {
   const [selectedLevel, setSelectedLevel] = useState("همه");
   const [selectedTopic, setSelectedTopic] = useState("همه");
 
+  useReveal();
+
   const navigation = [
     { name: "خانه", icon: "⌂", href: "#home" },
     { name: "آزمون‌های دست‌گرمی", icon: "📝", href: "/english-learning-project/warmup-tests/" },
@@ -205,6 +221,8 @@ export default function Home() {
     { name: "گرامر", icon: "◈", href: "/english-learning-project/grammar/" },
     { name: "بازی تعاملی", icon: "🎮", href: "/english-learning-project/games/" },
     { name: "بازی گرافیکی", icon: "🕹️", href: "/english-learning-project/gamsgrafic/" },
+    { name: "کتاب معلم", icon: "📚", href: "/english-learning-project/teacher-book/" },
+    { name: "آزمون آنلاین", icon: "📝", href: "/english-learning-project/online-exam/" },
     { name: "مکالمه انگلیسی", icon: "💬", href: "/english-learning-project/conversation/" },
     { name: "مهارت‌های زبان", icon: "◎", href: "#skills" },
     { name: "مهارت نوشتن", icon: "✍️", href: "/english-learning-project/writing/" },
@@ -317,6 +335,7 @@ export default function Home() {
 
   return (
     <main className="app-shell" id="home">
+      <LinguaProGuide />
       <aside className="sidebar">
         <a href="#home" className="brand">
           <span className="brand-mark">L</span>
@@ -447,6 +466,7 @@ export default function Home() {
           <section className="hero-banner">
             <div className="hero-orb orb-one" />
             <div className="hero-orb orb-two" />
+            <div className="lp-orb lp-orb-gold" style={{ width: 220, height: 220, top: -60, left: "30%" }} aria-hidden="true" />
 
             <div className="hero-copy">
               <div className="hero-badge">
@@ -467,10 +487,6 @@ export default function Home() {
                 <a className="hero-button classroom-hero-button" href="/english-learning-project/classroom/">
                   ساخت یا ورود به کلاس آنلاین <span>←</span>
                 </a>
-<div className="hero-actions">
-                <a className="hero-button classroom-hero-button" href="/english-learning-project/classroom/">
-                  ساخت یا ورود به کلاس آنلاین <span>←</span>
-                </a>
                 <a className="hero-button" href="#courses">
                   کشف مسیر یادگیری <span>←</span>
                 </a>
@@ -487,7 +503,6 @@ export default function Home() {
                 >
                   🎮 بازی گرافیکی <span>←</span>
                 </a>
-              </div>
                 <a
                   className="hero-button homepage-games-button"
                   href="/english-learning-project/games/arcade/"
@@ -528,9 +543,9 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="stats-grid" aria-label="آمار یادگیری">
-            <article className="stat-card">
-              <span className="stat-icon stat-violet">▤</span>
+          <section className="stats-grid lp-perspective" aria-label="آمار یادگیری">
+            <article className="stat-card lp-metric lp-metric-violet lp-reveal">
+              <span className="lp-metric-icon">▤</span>
               <div>
                 <span className="stat-label">واژگان بانک فعلی</span>
                 <strong>
@@ -539,11 +554,10 @@ export default function Home() {
                 </strong>
                 <span className="stat-note">لغات موجود در بانک</span>
               </div>
-              <span className="stat-decoration">Aa</span>
             </article>
 
-            <article className="stat-card">
-              <span className="stat-icon stat-orange">⚡</span>
+            <article className="stat-card lp-metric lp-metric-gold lp-reveal">
+              <span className="lp-metric-icon">⚡</span>
               <div>
                 <span className="stat-label">لغات یادگرفته‌شده</span>
                 <strong>
@@ -552,11 +566,10 @@ export default function Home() {
                 </strong>
                 <span className="stat-note">ادامه بده!</span>
               </div>
-              <span className="stat-decoration">✓</span>
             </article>
 
-            <article className="stat-card">
-              <span className="stat-icon stat-green">♡</span>
+            <article className="stat-card lp-metric lp-metric-mint lp-reveal">
+              <span className="lp-metric-icon">♡</span>
               <div>
                 <span className="stat-label">لغات ذخیره‌شده</span>
                 <strong>
@@ -565,11 +578,10 @@ export default function Home() {
                 </strong>
                 <span className="stat-note">دفتر لغات شخصی</span>
               </div>
-              <span className="stat-decoration">♥</span>
             </article>
 
-            <article className="stat-card">
-              <span className="stat-icon stat-blue">◎</span>
+            <article className="stat-card lp-metric lp-metric-sky lp-reveal">
+              <span className="lp-metric-icon">◎</span>
               <div>
                 <span className="stat-label">هدف واژگان</span>
                 <strong>
@@ -578,7 +590,6 @@ export default function Home() {
                 </strong>
                 <span className="stat-note">مسیر یادگیری تو</span>
               </div>
-              <span className="stat-decoration">✦</span>
             </article>
           </section>
 
@@ -595,10 +606,10 @@ export default function Home() {
               </a>
             </div>
 
-            <div className="courses-grid">
+            <div className="courses-grid lp-perspective">
               {courses.map((course) => (
                 <a
-                  className="course-card"
+                  className="course-card lp-3d-card lp-reveal"
                   href={course.href}
                   key={course.title}
                 >
@@ -620,6 +631,39 @@ export default function Home() {
           </section>
 
           <section className="lower-grid">
+
+            {/* داشبورد پیشرفت یادگیری */}
+            <div className="section-block progress-dashboard lp-reveal">
+              <div className="section-heading compact-heading">
+                <div>
+                  <span className="section-kicker">LEARNING DASHBOARD</span>
+                  <h2>داشبورد پیشرفت تو</h2>
+                  <p>نزدیک‌ترین قدم‌هایت به تسلط روی زبان.</p>
+                </div>
+                <span className="practice-emoji">📊</span>
+              </div>
+
+              <div className="dashboard-cards lp-perspective">
+                <div className="lp-3d-card dashboard-card">
+                  <span className="dashboard-card-icon">🔥</span>
+                  <strong>{DAILY_QUESTIONS.length}</strong>
+                  <small>چالش روزانه در دسترس</small>
+                </div>
+                <div className="lp-3d-card dashboard-card">
+                  <span className="dashboard-card-icon">🏅</span>
+                  <strong>{progressPercent}%</strong>
+                  <small>پیشرفت به هدف ۵۰۰۰ لغت</small>
+                </div>
+                <div className="lp-3d-card dashboard-card">
+                  <span className="dashboard-card-icon">⏭️</span>
+                  <a href="/english-learning-project/warmup-tests/">
+                    ادامه‌ی مسیر <span>←</span>
+                  </a>
+                  <small>با یک آزمون دست‌گرمی شروع کن</small>
+                </div>
+              </div>
+            </div>
+
             
 
             {/* تمرین روزانه */}
@@ -759,32 +803,41 @@ export default function Home() {
             <div className="section-heading compact-heading">
               <div>
                 <span className="section-kicker">
-                  COMING INTO THE LEARNING PATH
+                  READY TO LEARN
                 </span>
                 <h2>ادامه مسیر تو</h2>
                 <p>
-                  بخش‌های آموزشی در مراحل بعدی توسعه کامل می‌شوند.
+                  تمام بخش‌های آموزشی آماده هستند؛ از یکی شروع کن.
                 </p>
               </div>
             </div>
 
             <div className="future-grid" id="exams">
-              <div className="future-card">
+              <a className="future-card" href="/english-learning-project/warmup-tests/" aria-label="ورود به آزمون‌های دست‌گرمی">
                 <span>📝</span>
                 <div>
-                  <strong>آزمون آنلاین</strong>
-                  <p>آزمون‌های موضوعی و تعیین سطح</p>
+                  <strong>آزمون‌های دست‌گرمی</strong>
+                  <p>تمرین زبان با آزمون‌های تعاملی</p>
                 </div>
-                <span className="future-tag">در مسیر توسعه</span>
-              </div>
+                <span className="future-tag">شروع ←</span>
+              </a>
 
-              <a className="future-card" href="/english-learning-project/games/writing/grammar/" aria-label="ورود به گرامرینو PLUS">
+              <a className="future-card" href="/english-learning-project/grammar/learn/" aria-label="ورود به آموزش گرامر مرحله‌ای">
   <span>🧠</span>
   <div>
-    <strong>گرامر مرحله‌ای</strong>
-    <p>آموزش قواعد با مثال و تمرین</p>
+    <strong>آموزش گرامر مرحله‌ای</strong>
+    <p>از مبتدی تا پیشرفته — بدون کتاب درسی</p>
   </div>
-  <span className="future-tag">ورود به گرامر ←</span>
+  <span className="future-tag">شروع آموزش ←</span>
+</a>
+
+              <a className="future-card" href="/english-learning-project/games/writing/grammar/" aria-label="ورود به گرامرینو PLUS">
+  <span>🎮</span>
+  <div>
+    <strong>بازی گرامرینو</strong>
+    <p>بازی گرامری تعاملی و سرگرم‌کننده</p>
+  </div>
+  <span className="future-tag">ورود به بازی ←</span>
 </a>
             </div>
           </section>
@@ -793,6 +846,10 @@ export default function Home() {
     </main>
   );
 }
+
+
+
+
 
 
 

@@ -93,15 +93,15 @@ body.touch #btns{grid-template-columns:repeat(3,54px);gap:8px}body.touch .cb{wid
 <p dir="rtl" style="font-family:Tahoma,sans-serif">اول با جواب دادن به سؤال‌ها بیل و کلنگ بخر، بعد زمین را بکن و شش کلمه‌ی گمشده را پیدا کن.<br>هر اشتباه: سؤال رد می‌شود، آن ابزار قفل می‌شود و ۲ سؤال جبرانی اضافه می‌شود.</p>
 <p lang="fa" style="direction:rtl;font-family:Tahoma,sans-serif">با جواب دادن به سؤال‌ها از فروشگاه ابزار بخر (کلید B)، دنیا را بگرد، کلمه‌های پنهان را بکن و آن‌ها را به جمله تبدیل کن. هر اشتباه: سؤال رد می‌شود، ابزار قفل می‌شود و ۲ سؤال جبرانی اضافه می‌شود.</p>
 <button id="go">Start Adventure</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/MaskPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FXAAShader.js"></script>
+<script src="three.min.js"></script>
+<script src="CopyShader.js"></script>
+<script src="LuminosityHighPassShader.js"></script>
+<script src="EffectComposer.js"></script>
+<script src="RenderPass.js"></script>
+<script src="ShaderPass.js"></script>
+<script src="MaskPass.js"></script>
+<script src="UnrealBloomPass.js"></script>
+<script src="FXAAShader.js"></script>
 <script>
 const T=THREE,$=id=>document.getElementById(id);
 const PX=(()=>{const c=document.createElement("canvas");c.width=c.height=16;const g=c.getContext("2d");for(let y=0;y<16;y++)for(let x=0;x<16;x++){let v=205+Math.random()*50;if(x==0||y==0)v*=.82;v=Math.floor(v);g.fillStyle="rgb("+v+","+v+","+v+")";g.fillRect(x,y,1,1)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.NearestFilter;t.minFilter=T.NearestMipmapLinearFilter;t.encoding=T.sRGBEncoding;t.anisotropy=8;return t})();
@@ -114,10 +114,15 @@ let mode="menu",inside=false,ac,digT=0,digSp=null;
 function beep(f,d=.15,t="sine"){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
 
 /* ---------- renderer, sky, light ---------- */
-const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;$("c").appendChild(R.domElement);
+// LINGUAPRO quality hook: read preferred GPU quality before the renderer is
+// created. Default is "high" (current behavior) so this is fully backward
+// compatible. The wrapper page (src/app/gamsgrafic/page.tsx) writes
+(function(){try{var q=localStorage.getItem("linguaproGfx")||"high";window.__LPLOW=(q==="low");window.__LPMED=(q==="low"||q==="med");}catch(e){window.__LPLOW=false;window.__LPMED=false;}})();
+const antialias=!window.__LPLOW;const maxPR=window.__LPLOW?1:window.__LPMED?1.25:Math.min(devicePixelRatio,2);
+const R=new T.WebGLRenderer({antialias:antialias});R.setPixelRatio(maxPR);R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=!window.__LPLOW;R.shadowMap.type=T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=window.__LPLOW?0.95:1.1;$("c").appendChild(R.domElement);
 const scene=new T.Scene();scene.fog=new T.Fog(0xcfe8ff,50,170);
 const cam=new T.PerspectiveCamera(58,innerWidth/innerHeight,.1,400);
-let comp=null;try{comp=new T.EffectComposer(R);comp.addPass(new T.RenderPass(scene,cam));comp.addPass(new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.55,.7,.82));
+let comp=null;try{comp=new T.EffectComposer(R);comp.addPass(new T.RenderPass(scene,cam));if(!window.__LPLOW){comp.addPass(new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.55,.7,.82));}const _bloom=!window.__LPLOW;window._BLOOM_ON=_bloom;}catch(e){comp=null}
 comp.addPass(new T.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:"varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"uniform sampler2D tDiffuse;varying vec2 v;void main(){vec3 c=texture2D(tDiffuse,v).rgb*1.2;c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);c=pow(c,vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),.3);c*=vec3(1.03,1.,.97);c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.35);float d=distance(v,vec2(.5));c*=smoothstep(.9,.3,d)*.4+.6;gl_FragColor=vec4(c,1.);}"}));if(T.FXAAShader){const fx=new T.ShaderPass(T.FXAAShader),pr=R.getPixelRatio();fx.uniforms.resolution.value.set(1/(innerWidth*pr),1/(innerHeight*pr));comp.addPass(fx);window.FXP=fx}}catch(e){comp=null}
 const hemi=new T.HemisphereLight(0xcfe8ff,0x4a6b3a,.7),sun=new T.DirectionalLight(0xfff0d0,1.1);
 sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:160});sun.shadow.bias=-.0003;sun.shadow.normalBias=.03;scene.add(hemi,sun,sun.target);
@@ -695,4 +700,27 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clk.getDelta(),.
  pond.material.emissiveIntensity=.6+.4*Math.sin(t*1.5);brown.g.rotation.y=Math.sin(t*.8)*.15;tom.g.position.y=Math.sin(t*1.5)*.03;
  comp?comp.render():R.render(scene,cam)}
 frame();
-</script></body></html>
+</script><script>
+// LinguaPro game-load watchdog. The game reports ready on window when the
+// renderer is constructed. The parent iframe wrapper (page.tsx) listens for
+// 'linguapro-game-ready' via postMessage and cancels its 15s timeout. If the
+// game fails (e.g. WebGL unavailable), it posts 'linguapro-game-error' with
+// a reason so the wrapper can surface a specific message.
+window.addEventListener("load", function () {
+  if (typeof THREE === "undefined") {
+    parent.postMessage({ type: "linguapro-game-error", reason: "THREE_NOT_LOADED" }, "*");
+    return;
+  }
+  try {
+    var c = document.createElement("canvas");
+    var gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+    if (!gl) throw new Error("WebGL not supported");
+  } catch (e) {
+    parent.postMessage({ type: "linguapro-game-error", reason: "WEBGL_UNAVAILABLE", detail: e.message }, "*");
+    return;
+  }
+  // Defer until after the renderer is created (a few frames later).
+  setTimeout(function () { parent.postMessage({ type: "linguapro-game-ready" }, "*"); }, 2500);
+});
+</script>
+</body></html>

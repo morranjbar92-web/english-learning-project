@@ -55,6 +55,13 @@ export default function AccountClient() {
   const [error, setError] = useState("");
   const [guestWallet, setGuestWallet] = useState({ totalCoins: 0, todayCoins: 0, day: "" });
   const [syncStatus, setSyncStatus] = useState("پس از ورود، پیشرفت همین دستگاه با حساب ابری ادغام می‌شود.");
+  const [recoveryMode, setRecoveryMode] = useState<"off" | "sms" | "sms-code" | "sms-reset">("off");
+  const [recoveryPhone, setRecoveryPhone] = useState("");
+  const [recoveryCode, setRecoveryCode] = useState("");
+  const [recoveryNewPass, setRecoveryNewPass] = useState("");
+  const [recoveryConfirmPass, setRecoveryConfirmPass] = useState("");
+  const [recoveryResetToken, setRecoveryResetToken] = useState("");
+  const [recoveryDevCode, setRecoveryDevCode] = useState("");
 
   function adoptProfile(next: Profile) {
     setProfile(next);
@@ -170,6 +177,74 @@ export default function AccountClient() {
     window.dispatchEvent(new Event(LINGUAPRO_AUTH_EVENT)); setGuestWallet(getGuestWalletSnapshot());
   }
 
+  /* ---- SMS phone-based password recovery ---- */
+  function startSmsRecovery() {
+    setRecoveryMode("sms"); setRecoveryCode(""); setRecoveryNewPass(""); setRecoveryConfirmPass("");
+    setRecoveryResetToken(""); setRecoveryDevCode(""); setMessage(""); setError("");
+  }
+  function cancelSmsRecovery() {
+    setRecoveryMode("off"); setRecoveryPhone(""); setRecoveryCode(""); setRecoveryNewPass("");
+    setRecoveryConfirmPass(""); setRecoveryResetToken(""); setRecoveryDevCode("");
+  }
+
+  async function sendSmsRecoveryCode(event: FormEvent) {
+    event.preventDefault(); setError(""); setMessage(""); setBusy(true);
+    try {
+      const response = await fetch(`${getApiBase()}/api/account/send-sms-code/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: recoveryPhone.trim() }),
+      });
+      const payload = (await response.json().catch(() => ({}))) as Record<string, unknown> & { error?: string; devCode?: string; ok?: boolean };
+      if (!response.ok || !payload.ok) throw new Error(payload.error || "ارسال کد پیامکی ناموفق بود.");
+      setRecoveryMode("sms-code");
+      if (payload.devCode) setRecoveryDevCode(payload.devCode);
+      setMessage(`کد پیامکی به شمارهٔ ${recoveryPhone} ارسال شد.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "امکان ارسال کد پیامکی وجود ندارد.");
+    } finally { setBusy(false); }
+  }
+
+  async function verifySmsRecoveryCode(event: FormEvent) {
+    event.preventDefault(); setError(""); setMessage(""); setBusy(true);
+    try {
+      const response = await fetch(`${getApiBase()}/api/account/verify-sms-code/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: recoveryPhone.trim(), code: recoveryCode.trim() }),
+      });
+      const payload = (await response.json().catch(() => ({}))) as Record<string, unknown> & { error?: string; resetToken?: string; ok?: boolean };
+      if (!response.ok || !payload.ok || !payload.resetToken) throw new Error(payload.error || "کد پیامکی تأیید نشد.");
+      setRecoveryResetToken(payload.resetToken ?? "");
+      setRecoveryMode("sms-reset");
+      setRecoveryCode("");
+      setMessage("کد تأیید شد؛ حالا رمز جدید را انتخاب کن.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "تأیید کد پیامکی ناموفق بود.");
+    } finally { setBusy(false); }
+  }
+
+  async function completeSmsRecovery(event: FormEvent) {
+    event.preventDefault(); setError(""); setMessage(""); setBusy(true);
+    if (recoveryNewPass !== recoveryConfirmPass) { setError("رمز جدید و تکرار آن یکسان نیستند."); return; }
+    if (recoveryNewPass.length < 10) { setError("رمز جدید باید دست‌کم ۱۰ کاراکتر باشد."); return; }
+    try {
+      const response = await fetch(`${getApiBase()}/api/account/reset-password/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resetToken: recoveryResetToken, newPassword: recoveryNewPass, confirmPassword: recoveryConfirmPass }),
+      });
+      const payload = (await response.json().catch(() => ({}))) as Record<string, unknown> & { error?: string; ok?: boolean; message?: string };
+      if (!response.ok || !payload.ok) throw new Error(payload.error || "تغییر رمز ناموفق بود.");
+      setRecoveryMode("off"); setRecoveryPhone(""); setRecoveryResetToken("");
+      setRecoveryNewPass(""); setRecoveryConfirmPass(""); setRecoveryDevCode("");
+      setMessage(payload.message || "رمز عبور با موفقیت تغییر کرد؛ با رمز جدید وارد شو.");
+      setLoginMode("password"); setStage("email");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "تغییر رمز عبور ناموفق بود.");
+    } finally { setBusy(false); }
+  }
+
   return <main className="lp-account-page" dir="rtl"><div className="lp-account-shell">
     <a className="lp-account-back" href={`${root}/`}>← بازگشت به صفحهٔ اصلی</a>
     <header className="lp-account-hero lp-account-hero-modern">
@@ -199,9 +274,12 @@ export default function AccountClient() {
       <div className="lp-account-logout-row"><span>این حساب روی چند دستگاه قابل استفاده است.</span><button type="button" className="lp-text-button lp-danger-button" onClick={signOut}>خروج از این دستگاه</button></div>
     </> : <div className="lp-account-grid lp-login-grid">
       <section className="lp-account-card lp-login-card"><div className="lp-login-card-heading"><span className="lp-login-lock">🔐</span><div><h2>ورود یا ساخت حساب</h2><p>برای همگام‌سازی پیشرفت و ثبت رتبه وارد شو.</p></div></div>
-        <div className="lp-login-mode"><button type="button" className={loginMode === "email" ? "active" : ""} onClick={() => { setLoginMode("email"); setError(""); }}>کد ایمیل</button><button type="button" className={loginMode === "password" ? "active" : ""} onClick={() => { setLoginMode("password"); setError(""); }}>رمز عبور</button></div>
-        {loginMode === "email" ? stage === "email" ? <form onSubmit={sendCode} className="lp-account-form"><label className="lp-account-label" htmlFor="lp-display-name">نام نمایشی (اختیاری)</label><input id="lp-display-name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={32} placeholder="مثلاً زبان‌آموز ۷۳" autoComplete="nickname" /><label className="lp-account-label" htmlFor="lp-email">ایمیل</label><input id="lp-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} autoComplete="email" placeholder="you@example.com" dir="ltr" /><button className="lp-button lp-button-primary" disabled={busy}>{busy ? "در حال ارسال…" : "ارسال کد یک‌بارمصرف"}</button></form> : <form onSubmit={verifyCode} className="lp-account-form"><p className="lp-muted">کد ارسال‌شده به <b dir="ltr">{email}</b> را وارد کن.</p><label className="lp-account-label" htmlFor="lp-otp">کد ۶ رقمی</label><input id="lp-otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" dir="ltr" /><button className="lp-button lp-button-primary" disabled={busy || code.length !== 6}>{busy ? "در حال بررسی…" : "تأیید و ورود"}</button><button type="button" className="lp-text-button" onClick={() => { setStage("email"); setCode(""); setError(""); }}>تغییر ایمیل / درخواست مجدد</button></form> : <form onSubmit={passwordLogin} className="lp-account-form"><p className="lp-muted">با ایمیلی که برای حساب ثبت کرده‌ای و رمزی که ساخته‌ای وارد شو.</p><label className="lp-account-label" htmlFor="lp-password-email">ایمیل</label><input id="lp-password-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} autoComplete="email" placeholder="you@example.com" dir="ltr" /><label className="lp-account-label" htmlFor="lp-login-password">رمز عبور</label><input id="lp-login-password" type="password" value={loginPassword} onChange={(event) => setLoginPassword(event.target.value)} required autoComplete="current-password" maxLength={128} placeholder="رمز حسابت" /><button className="lp-button lp-button-primary" disabled={busy}>{busy ? "در حال ورود…" : "ورود با رمز"}</button><button type="button" className="lp-text-button" onClick={() => { setLoginMode("email"); setStage("email"); setError(""); }}>رمز را فراموش کرده‌ای؟ ورود با کد ایمیل</button></form>}
-        {error && <div className="lp-message lp-message-error" role="alert">{error}</div>}{message && <div className="lp-message lp-message-info" role="status">{message}</div>}
+<div className="lp-login-mode lp-login-mode-row"><button type="button" className="lp-text-button" onClick={()=>{setLoginMode("email");setRecoveryMode("off");setError("")}}>📧 کد ایمیل</button><button type="button" className="lp-text-button" onClick={()=>{setLoginMode("password");setRecoveryMode("off");setError("")}}>🔑 رمز عبور</button><button type="button" className="lp-text-button" onClick={()=>startSmsRecovery()}>📱 بازیابی با پیامک</button></div>
+
+        
+        {recoveryMode !== "off" ? (recoveryMode === "sms" ? <form onSubmit={sendSmsRecoveryCode} className="lp-account-form lp-sms-recovery-form"><p className="lp-muted">کد بازیابی رمز عبور را با پیامک به شمارهٔ موبایلت ارسال می‌کنیم.</p><label className="lp-account-label" htmlFor="lp-sms-phone">شمارهٔ موبایل</label><input id="lp-sms-phone" type="tel" inputMode="tel" value={recoveryPhone} onChange={(e)=>setRecoveryPhone(e.target.value)} placeholder="09111234567" dir="ltr" required /><button className="lp-button lp-button-primary" disabled={busy}>{busy?"در حال ارسال…":"ارسال کد پیامکی"}</button><button type="button" className="lp-text-button" onClick={cancelSmsRecovery}>انصراف</button></form> : recoveryMode === "sms-code" ? <form onSubmit={verifySmsRecoveryCode} className="lp-account-form lp-sms-recovery-form"><p className="lp-muted">کد ۶ رقمی ارسال‌شده به <b dir="ltr">{recoveryPhone}</b> را وارد کن.{recoveryDevCode && <span className="lp-sms-dev-code">کد تست: <b>{recoveryDevCode}</b></span>}</p><label className="lp-account-label" htmlFor="lp-sms-otp">کد پیامکی</label><input id="lp-sms-otp" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={recoveryCode} onChange={(e)=>setRecoveryCode(e.target.value.replace(/\D/g,"").slice(0,6))} placeholder="000000" dir="ltr" /><button className="lp-button lp-button-primary" disabled={busy||recoveryCode.length!==6}>{busy?"در حال بررسی…":"تأیید کد"}</button><button type="button" className="lp-text-button" onClick={()=>setRecoveryMode("sms")}>تغییر شماره / ارسال مجدد</button></form> : <form onSubmit={completeSmsRecovery} className="lp-account-form lp-sms-recovery-form"><p className="lp-muted">رمز عبور جدید انتخاب کن (حداقل ۱۰ کاراکتر).</p><label className="lp-account-label" htmlFor="lp-sms-new-pass">رمز جدید</label><input id="lp-sms-new-pass" type="password" autoComplete="new-password" minLength={10} maxLength={128} required value={recoveryNewPass} onChange={(e)=>setRecoveryNewPass(e.target.value)} placeholder="حداقل ۱۰ کاراکتر" /><label className="lp-account-label" htmlFor="lp-sms-confirm-pass">تکرار رمز جدید</label><input id="lp-sms-confirm-pass" type="password" autoComplete="new-password" maxLength={128} required value={recoveryConfirmPass} onChange={(e)=>setRecoveryConfirmPass(e.target.value)} placeholder="رمز جدید را دوباره وارد کن" /><button className="lp-button lp-button-primary" disabled={busy}>{busy?"در حال ذخیره…":"ذخیرهٔ رمز جدید"}</button><button type="button" className="lp-text-button" onClick={()=>setRecoveryMode("sms-code")}>بازگشت به کد</button></form>) : (loginMode === "email" ? stage === "email" ? <form onSubmit={sendCode} className="lp-account-form"><label className="lp-account-label" htmlFor="lp-display-name">نام نمایشی (اختیاری)</label><input id="lp-display-name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={32} placeholder="مثلاً زبان‌آموز ۷۳" autoComplete="nickname" /><label className="lp-account-label" htmlFor="lp-email">ایمیل</label><input id="lp-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} autoComplete="email" placeholder="you@example.com" dir="ltr" /><button className="lp-button lp-button-primary" disabled={busy}>{busy ? "در حال ارسال…" : "ارسال کد یک‌بارمصرف"}</button></form> : <form onSubmit={verifyCode} className="lp-account-form"><p className="lp-muted">کد ارسال‌شده به <b dir="ltr">{email}</b> را وارد کن.</p><label className="lp-account-label" htmlFor="lp-otp">کد ۶ رقمی</label><input id="lp-otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" dir="ltr" /><button className="lp-button lp-button-primary" disabled={busy || code.length !== 6}>{busy ? "در حال بررسی…" : "تأیید و ورود"}</button><button type="button" className="lp-text-button" onClick={() => { setStage("email"); setCode(""); setError(""); }}>تغییر ایمیل / درخواست مجدد</button></form> : <form onSubmit={passwordLogin} className="lp-account-form"><p className="lp-muted">با ایمیلی که برای حساب ثبت کرده‌ای و رمزی که ساخته‌ای وارد شو.</p><label className="lp-account-label" htmlFor="lp-password-email">ایمیل</label><input id="lp-password-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254} autoComplete="email" placeholder="you@example.com" dir="ltr" /><label className="lp-account-label" htmlFor="lp-login-password">رمز عبور</label><input id="lp-login-password" type="password" value={loginPassword} onChange={(event) => setLoginPassword(event.target.value)} required autoComplete="current-password" maxLength={128} placeholder="رمز حسابت" /><button className="lp-button lp-button-primary" disabled={busy}>{busy ? "در حال ورود…" : "ورود با رمز"}</button><button type="button" className="lp-text-button" onClick={() => { setLoginMode("email"); setStage("email"); setError(""); }}>رمز را فراموش کرده‌ای؟ ورود با کد ایمیل</button></form>)
+        }
+        
       </section>
       <aside className="lp-account-card lp-account-explain"><span className="lp-explain-icon">🌐</span><h2>همراه در همهٔ دستگاه‌ها</h2><p className="lp-muted">با حساب رایگان می‌توانی روی لپ‌تاپ و موبایل ادامه بدهی؛ اطلاعاتی که بخش‌های آموزشی پشتیبانی می‌کنند در فضای ابری ادغام می‌شوند.</p><div className="lp-login-benefits"><div><span>☁️</span><strong>پیشرفت یکپارچه</strong><small>ادغام اطلاعات دستگاه‌ها</small></div><div><span>🏆</span><strong>لیگ و رتبه</strong><small>رتبه‌بندی بر اساس فیلترهای انتخابی</small></div><div><span>🛡️</span><strong>ورود امن</strong><small>کد ایمیل یا رمز هش‌شده</small></div></div><div className="lp-guest-wallet"><span>🪙 سکهٔ مهمان (این دستگاه)</span><strong>{fa(guestWallet.totalCoins)}</strong><small>برای ثبت رتبهٔ عمومی وارد حساب شو.</small></div></aside>
     </div>}

@@ -1,0 +1,363 @@
+﻿"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Document, Page, pdfjs } from "react-pdf";
+import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { BookDefinition } from "./book-library-data";
+
+import "react-pdf/dist/Page/AnnotationLayer.css";
+import "react-pdf/dist/Page/TextLayer.css";
+
+const BASE_PATH = "/english-learning-project";
+
+pdfjs.GlobalWorkerOptions.workerSrc =
+  `${BASE_PATH}/pdf.worker.min.mjs`;
+
+type Props = {
+  book: BookDefinition;
+  onClose: () => void;
+};
+
+export default function BookReader({ book, onClose }: Props) {
+  const [pageNumber, setPageNumber] = useState(1);
+  const [numPages, setNumPages] = useState(book.pages);
+  const [pageWidth, setPageWidth] = useState(760);
+  const [pdfDocument, setPdfDocument] =
+    useState<PDFDocumentProxy | null>(null);
+  const [pdfData, setPdfData] = useState<Uint8Array | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [speaking, setSpeaking] = useState(false);
+  const [zoom, setZoom] = useState(100);
+
+  const pdfUrl = `${BASE_PATH}/${book.file}`;
+
+  const pdfFile = useMemo(
+    () => (pdfData ? { data: pdfData } : null),
+    [pdfData]
+  );
+
+  useEffect(() => {
+    function updateWidth() {
+      setPageWidth(
+        Math.max(280, Math.min(850, window.innerWidth - 80))
+      );
+    }
+
+    updateWidth();
+    window.addEventListener("resize", updateWidth);
+
+    return () => window.removeEventListener("resize", updateWidth);
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+
+    setPageNumber(1);
+    setNumPages(book.pages);
+    setPdfDocument(null);
+    setPdfData(null);
+    setLoading(true);
+    setError("");
+    setSpeaking(false);
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+
+    async function loadPdf() {
+      try {
+        const response = await fetch(pdfUrl, {
+          method: "GET",
+          cache: "no-store",
+          signal: controller.signal,
+        });
+
+        if (!response.ok || response.status === 204) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const buffer = await response.arrayBuffer();
+
+        if (buffer.byteLength === 0) {
+          throw new Error("PDF file is empty");
+        }
+
+        const signature = new TextDecoder().decode(
+          buffer.slice(0, 5)
+        );
+
+        if (signature !== "%PDF-") {
+          throw new Error("Invalid PDF file");
+        }
+
+        if (active) {
+          setPdfData(new Uint8Array(buffer));
+        }
+      } catch (err) {
+        if (!controller.signal.aborted && active) {
+          console.error("PDF loading failed:", err);
+          setLoading(false);
+          setError(
+            "بارگذاری کتاب ناموفق بود. لطفاً اتصال و مسیر فایل PDF را بررسی کنید."
+          );
+        }
+      }
+    }
+
+    void loadPdf();
+
+    return () => {
+      active = false;
+      controller.abort();
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [book.id, book.pages, pdfUrl]);
+
+  function changePage(value: number) {
+    const next = Math.max(1, Math.min(numPages, value));
+    setPageNumber(next);
+  }
+
+  function stopReading() {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeaking(false);
+  }
+
+  async function readCurrentPage() {
+    if (!pdfDocument || !("speechSynthesis" in window)) return;
+
+    stopReading();
+
+    try {
+      const page = await pdfDocument.getPage(pageNumber);
+      const content = await page.getTextContent();
+
+      const text = content.items
+        .map((item) => ("str" in item ? item.str : ""))
+        .filter(Boolean)
+        .join(" ");
+
+      if (!text.trim()) {
+        setError(
+          "برای این صفحه متن قابل استخراج پیدا نشد. این صفحه احتمالاً تصویری است."
+        );
+        return;
+      }
+
+      setError("");
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      utterance.rate = 0.85;
+
+      utterance.onend = () => setSpeaking(false);
+      utterance.onerror = () => setSpeaking(false);
+
+      setSpeaking(true);
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      setError("خواندن متن این صفحه با مشکل مواجه شد.");
+      setSpeaking(false);
+    }
+  }
+
+  return (
+    <section className="library-reader" dir="rtl">
+      <header className="library-reader-header">
+        <div className="library-reader-title">
+          <button
+            type="button"
+            className="library-back-button"
+            onClick={onClose}
+          >
+            ← بازگشت به کتابخانه
+          </button>
+
+          <div>
+            <span>
+              {book.type === "student"
+                ? "STUDENT BOOK"
+                : "WORKBOOK"}
+            </span>
+            <h2>{book.title}</h2>
+            <p>پایه {book.level} · {numPages} صفحه</p>
+          </div>
+        </div>
+
+        <div className="library-reader-actions">
+          <button
+            type="button"
+            onClick={readCurrentPage}
+            disabled={!pdfDocument || speaking}
+          >
+            🔊 خواندن صفحه
+          </button>
+
+          <button
+            type="button"
+            onClick={stopReading}
+            disabled={!speaking}
+          >
+            ■ توقف صدا
+          </button>
+        </div>
+      </header>
+
+      <div className="library-reader-toolbar">
+        <div className="library-page-controls">
+          <button
+            type="button"
+            onClick={() => changePage(pageNumber - 1)}
+            disabled={pageNumber <= 1}
+          >
+            صفحه قبل
+          </button>
+
+          <span>صفحه</span>
+
+          <input
+            type="number"
+            min={1}
+            max={numPages}
+            value={pageNumber}
+            onChange={(event) =>
+              changePage(Number(event.target.value) || 1)
+            }
+            aria-label="شماره صفحه"
+          />
+
+          <span>از {numPages}</span>
+
+          <button
+            type="button"
+            onClick={() => changePage(pageNumber + 1)}
+            disabled={pageNumber >= numPages}
+          >
+            صفحه بعد
+          </button>
+        </div>
+
+        <div className="library-zoom-controls">
+          <button
+            type="button"
+            onClick={() => setZoom((value) => Math.max(60, value - 10))}
+            disabled={zoom <= 60}
+          >
+            −
+          </button>
+
+          <span>{zoom}%</span>
+
+          <button
+            type="button"
+            onClick={() => setZoom((value) => Math.min(150, value + 10))}
+            disabled={zoom >= 150}
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      {error && (
+        <div className="library-reader-message" role="status">
+          {error}
+        </div>
+      )}
+
+      <div className="library-pdf-stage">
+        {loading && (
+          <div className="library-pdf-loading">
+            <div className="library-spinner" />
+            <strong>در حال بارگذاری کتاب...</strong>
+            <span>لطفاً چند لحظه صبر کنید.</span>
+          </div>
+        )}
+
+        {pdfFile && (
+          <Document
+            file={pdfFile}
+            onSourceSuccess={() => {
+              console.log("PDF SOURCE SUCCESS");
+            }}
+            onSourceError={(err) => {
+              console.error("PDF SOURCE ERROR:", err);
+            }}
+            onLoadProgress={(progress) => {
+              console.log("PDF LOAD PROGRESS:", progress);
+            }}
+            onLoadSuccess={(pdf) => {
+              console.log("PDF DOCUMENT SUCCESS:", pdf.numPages);
+              setPdfDocument(pdf);
+              setNumPages(pdf.numPages);
+              setLoading(false);
+              setError("");
+            }}
+            onLoadError={(err) => {
+              console.error("PDF DOCUMENT ERROR:", err);
+              setLoading(false);
+              setError(
+                "فایل دریافت شد، اما نمایش PDF با مشکل مواجه شد."
+              );
+            }}
+            loading={null}
+            error={null}
+          >
+            <div
+              className="library-pdf-page"
+              style={{
+                width: `${Math.min(pageWidth, 850) * zoom / 100}px`,
+              }}
+            >
+              <Page
+                pageNumber={pageNumber}
+                width={Math.min(pageWidth, 850) * zoom / 100}
+                renderTextLayer
+                renderAnnotationLayer
+                onRenderSuccess={() => {
+                  console.log("PDF PAGE RENDER SUCCESS:", pageNumber);
+                }}
+                onRenderError={(err) => {
+                  console.error("PDF PAGE RENDER ERROR:", err);
+                }}
+                onRenderTextLayerSuccess={() => {
+                  console.log("PDF TEXT LAYER SUCCESS:", pageNumber);
+                }}
+                onRenderTextLayerError={(err) => {
+                  console.error("PDF TEXT LAYER ERROR:", err);
+                }}
+                loading={
+                  <div className="library-page-loading">
+                    در حال نمایش صفحه...
+                  </div>
+                }
+              />
+            </div>
+          </Document>
+        )}
+      </div>
+
+      <footer className="library-reader-footer">
+        <span>
+          {book.title} · صفحه {pageNumber} از {numPages}
+        </span>
+
+        <div className="library-progress">
+          <div
+            style={{
+              width: `${(pageNumber / numPages) * 100}%`,
+            }}
+          />
+        </div>
+      </footer>
+    </section>
+  );
+}
+
+

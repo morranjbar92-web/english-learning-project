@@ -95,3 +95,8 @@
 .writing-teach-wrong b,.writing-teach-right b{direction:ltr;text-align:left;overflow-wrap:anywhere;font:700 12px/1.8 Tahoma,Arial;color:#434861}
 .writing-teach-mistake p{margin:4px 0 0;color:#757990;font-size:11px;line-height:1.8}
 @media(max-width:760px){.writing-teach-steps,.writing-teach-frames{grid-template-columns:1fr}.writing-teaching-bottom-grid{grid-template-columns:1fr}.writing-teaching-intro{font-size:13px}.writing-teaching-block>h3{font-size:15px}.writing-teaching-badge{display:none}}
+
+/* LINGUAPRO PREMIUM WRITING CARDS */
+.writing-lesson-card.lp-3d-card.is-complete { border-color: #bfe8cf; box-shadow: 0 10px 26px rgba(38,128,84,.12); }
+.writing-category-grid, .writing-lesson-grid { perspective: 1200px; }
+.writing-category-card.lp-3d-card, .writing-lesson-card.lp-3d-card { background: linear-gradient(155deg,#ffffff,#f8f7ff); border: 1px solid #eceafd; }

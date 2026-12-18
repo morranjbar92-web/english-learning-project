@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { listeningCategories, listeningLessons } from "./listening-data";
+import { useReveal } from "../../lib/use-reveal";
 
 type Props = { root: string };
 const STORAGE_KEY = "linguapro-listening-completed-v1";
@@ -13,6 +14,8 @@ export default function ListeningHome({ root }: Props) {
   const [category, setCategory] = useState<string | null>(null);
   const [completed, setCompleted] = useState<string[]>([]);
   const [search, setSearch] = useState("");
+
+  useReveal();
 
   useEffect(() => {
     try {
@@ -69,7 +72,7 @@ export default function ListeningHome({ root }: Props) {
         <section className="listening-category-grid">
           {listeningCategories.map(c => {
             const count = gradeLessons.filter(l => l.category === c.id).length;
-            return <button type="button" className="listening-category-card" key={c.id} onClick={() => setCategory(c.id)}>
+            return <button type="button" className="listening-category-card lp-3d-card lp-reveal" key={c.id} onClick={() => setCategory(c.id)}>
               <span className="listening-category-icon">{c.icon}</span><strong>{c.title}</strong><small>{c.description}</small>
               <span className="listening-category-bottom">{faNum(count)} درس <b>←</b></span>
             </button>;
@@ -84,7 +87,7 @@ export default function ListeningHome({ root }: Props) {
         {shownLessons.length ? <section className="listening-lesson-grid">
           {shownLessons.map((lesson, i) => {
             const done = completed.includes(lesson.slug);
-            return <a key={lesson.slug} className={`listening-lesson-card ${done ? "is-complete" : ""}`} href={`${root}/listening/${lesson.slug}/`}>
+            return <a key={lesson.slug} className={`listening-lesson-card lp-3d-card lp-reveal ${done ? "is-complete" : ""}`} href={`${root}/listening/${lesson.slug}/`}>
               <span className="listening-lesson-number">درس {faNum(i + 1)}</span><span className="listening-lesson-status">{done ? "✓ تکمیل‌شده" : lesson.level}</span>
               <h3>{lesson.title}</h3><p>{lesson.goal.charAt(0).toUpperCase()+lesson.goal.slice(1)}.</p>
               <span className="listening-lesson-footer">{done ? "مرور دوباره" : "شروع درس"} <b>←</b></span>

@@ -1,8 +1,10 @@
 ﻿"use client";
 
 const root = "/english-learning-project";
+import { useReveal } from "../../../lib/use-reveal";
 
 export default function WritingGamesPage() {
+  useReveal();
   return (
     <main className="games-hub-page" dir="rtl">
       <div className="games-hub-shell">
@@ -16,8 +18,8 @@ export default function WritingGamesPage() {
           <p>بخش موردنظرت را انتخاب کن؛ هر بازی در صفحه‌ای جداگانه باز می‌شود.</p>
         </header>
 
-        <div className="games-skill-grid games-writing-grid">
-          <article className="games-skill-card is-ready">
+        <div className="games-skill-grid games-writing-grid lp-perspective">
+          <article className="games-skill-card is-ready lp-3d-card lp-reveal">
             <span className="games-skill-icon">🧩</span>
             <h2>Grammar</h2>
             <h3>بازی‌ها و آموزش گرامر</h3>
@@ -27,7 +29,7 @@ export default function WritingGamesPage() {
             </a>
           </article>
 
-          <article className="games-skill-card is-ready words-game-card">
+          <article className="games-skill-card is-ready words-game-card lp-3d-card lp-reveal">
             <span className="games-skill-icon">🔤</span>
             <h2>Mini Games</h2>
             <h3>بازی‌های کلمات</h3>

@@ -3,6 +3,7 @@ import { awardActivity } from "../../lib/linguapro-rewards";
 
 import { useEffect, useMemo, useState } from "react";
 import { vocabularyWords } from "../../data/vocabulary";
+import { useReveal } from "../../lib/use-reveal";
 
 const SAVED_KEY = "linguapro-saved-words";
 const LEARNED_KEY = "linguapro-learned-words";
@@ -19,6 +20,8 @@ export default function VocabularyPage() {
   const [saved, setSaved] = useState<string[]>([]);
   const [learned, setLearned] = useState<string[]>([]);
   const [storageReady, setStorageReady] = useState(false);
+
+  useReveal();
 
   useEffect(() => {
     try {
@@ -373,7 +376,12 @@ export default function VocabularyPage() {
             const isLearned = learned.includes(word.word);
 
             return (
-              <article className="vocab-card" key={word.word}>
+              <article
+                className={`vocab-card lp-3d-card lp-reveal${
+                  isLearned ? " is-learned" : ""
+                }`}
+                key={word.word}
+              >
                 <div className="vocab-initial" dir="ltr">
                   {word.word.charAt(0).toUpperCase()}
                 </div>

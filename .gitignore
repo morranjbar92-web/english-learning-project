@@ -39,3 +39,29 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# LinguaPro local backups & temp files (NOT for GitHub)
+/backups/
+/backups
+*.bak
+*.backup
+*.backup-*
+*.repair-*.bak
+*.before-*.bak
+*.bak-close-fix
+*.diagnostic-backup
+*.jsx-fix-backup
+*.page-diagnostic-backup
+*.failed-removal.bak
+teacher-book-backup-*/
+classroom-review.txt
+t.mjs
+verify-pdfs.mjs
+pdf-verify*.txt
+*.tsbuildinfo
+library-before-*.css
+next.config.ts.before-strictmode-fix.bak
+next.config.ts.before-strictmode-fix.css
+src/app/*.before-guide
+src/app/*.before-guide-fix
+tsconfig-before-exclude.json

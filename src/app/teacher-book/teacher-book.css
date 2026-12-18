@@ -1,0 +1,401 @@
+﻿.teacher-book {
+  direction: rtl;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+  color: #20243a;
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+.teacher-book * {
+  box-sizing: border-box;
+}
+
+.tb-header,
+.tb-header-actions,
+.tb-selector,
+.tb-grade-picker,
+.tb-panel-heading,
+.tb-nav,
+.tb-quiz-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tb-header {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.tb-eyebrow {
+  color: #6754e8;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.tb-header h1 {
+  margin: 10px 0;
+  font-size: clamp(25px, 4vw, 38px);
+}
+
+.tb-header p,
+.tb-lesson-intro p {
+  color: #747991;
+  line-height: 1.9;
+}
+
+.teacher-book button,
+.teacher-book select {
+  font: inherit;
+}
+
+.teacher-book button {
+  border: 1px solid #e2e4ef;
+  border-radius: 12px;
+  background: white;
+  color: #393b55;
+  padding: 10px 15px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.teacher-book button:hover {
+  border-color: #6754e8;
+  color: #6754e8;
+  transform: translateY(-1px);
+}
+
+.tb-header-actions {
+  flex-wrap: wrap;
+}
+
+.tb-header-actions button,
+.tb-panel-heading > button,
+.tb-quiz-footer button {
+  background: #6754e8;
+  color: white;
+  border-color: #6754e8;
+}
+
+.tb-selector {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  padding: 20px;
+  margin-bottom: 18px;
+  border: 1px solid #ececf5;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 8px 28px #29255b08;
+}
+
+.tb-grade-picker {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.tb-grade-picker > span,
+.tb-lesson-picker > span {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  color: #747991;
+  font-size: 13px;
+}
+
+.tb-grade-picker button.selected {
+  color: white;
+  background: #6754e8;
+  border-color: #6754e8;
+}
+
+.tb-lesson-picker {
+  min-width: min(100%, 300px);
+}
+
+.tb-lesson-picker select {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px;
+  border: 1px solid #e2e4ef;
+  border-radius: 12px;
+  background: #fff;
+  color: #20243a;
+}
+
+.tb-nav {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin: 18px 0 28px;
+}
+
+.tb-nav button {
+  background: #f0efff;
+  border-color: #e7e4ff;
+  color: #5c4bd0;
+}
+
+.tb-lesson-intro {
+  padding: 26px;
+  margin-bottom: 20px;
+  border-radius: 22px;
+  background: linear-gradient(120deg, #f0efff, #f8f7ff);
+}
+
+.tb-tag,
+.tb-count {
+  display: inline-block;
+  padding: 6px 10px;
+  margin-left: 7px;
+  border-radius: 999px;
+  background: #e5e2ff;
+  color: #5a49ce;
+  font-size: 12px;
+}
+
+.tb-lesson-intro h2 {
+  margin: 16px 0 8px;
+  font-size: 25px;
+}
+
+.tb-panel {
+  scroll-margin-top: 24px;
+  padding: 24px;
+  margin-bottom: 20px;
+  border: 1px solid #ececf5;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 8px 28px #29255b08;
+}
+
+.tb-panel-heading {
+  margin-bottom: 20px;
+}
+
+.tb-panel-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tb-panel-heading h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.tb-section-number {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  background: #f0efff;
+  color: #6754e8;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.tb-reading-text,
+.tb-translation {
+  padding: 22px;
+  border-radius: 16px;
+  font-size: 17px;
+  line-height: 2;
+  white-space: pre-line;
+}
+
+.tb-reading-text {
+  background: #f7f8fc;
+  color: #292d43;
+  text-align: left;
+}
+
+.tb-translation {
+  margin-top: 14px;
+  background: #f3f1ff;
+  color: #4d4774;
+}
+
+.tb-translation h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.tb-vocabulary-grid,
+.tb-teaching-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tb-word-card,
+.tb-teaching-grid article {
+  padding: 18px;
+  border: 1px solid #ececf5;
+  border-radius: 16px;
+  background: #fcfcff;
+}
+
+.tb-word-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.tb-word-card strong {
+  color: #6754e8;
+  font-size: 20px;
+}
+
+.tb-word-card > span {
+  color: #555b73;
+}
+
+.tb-word-card button {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.tb-teaching-grid h3 {
+  margin: 0 0 10px;
+  color: #6754e8;
+  font-size: 16px;
+}
+
+.tb-teaching-grid p {
+  margin: 0;
+  color: #646a80;
+  line-height: 1.9;
+}
+
+.tb-question {
+  padding: 20px 0;
+  border-bottom: 1px solid #eeeef5;
+}
+
+.tb-question:last-child {
+  border-bottom: 0;
+}
+
+.tb-question h3 {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.tb-question h3 > span,
+.tb-options button > span {
+  display: grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 9px;
+  background: #f0efff;
+  color: #6754e8;
+  font-size: 12px;
+}
+
+.tb-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tb-options button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+}
+
+.tb-options button.chosen {
+  border-color: #6754e8;
+  background: #f6f4ff;
+}
+
+.tb-options button.correct {
+  border-color: #31a36b;
+  background: #effaf4;
+  color: #167448;
+}
+
+.tb-options button.wrong {
+  border-color: #e26c6c;
+  background: #fff3f3;
+  color: #a83232;
+}
+
+.tb-explanation {
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: #f3f1ff;
+  color: #514a7c;
+  line-height: 1.8;
+}
+
+.tb-quiz-footer {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.tb-quiz-footer button.tb-secondary {
+  background: white;
+  color: #6754e8;
+}
+
+.tb-footer {
+  padding: 20px 0;
+  color: #898da1;
+  font-size: 12px;
+  text-align: center;
+}
+
+.class-mode .tb-header h1 {
+  font-size: clamp(32px, 5vw, 48px);
+}
+
+.class-mode .tb-reading-text,
+.class-mode .tb-translation {
+  font-size: clamp(20px, 2.4vw, 28px);
+  line-height: 2.1;
+}
+
+@media (max-width: 700px) {
+  .teacher-book {
+    padding: 20px 12px 40px;
+  }
+
+  .tb-panel,
+  .tb-selector,
+  .tb-lesson-intro {
+    padding: 17px;
+  }
+
+  .tb-vocabulary-grid,
+  .tb-teaching-grid,
+  .tb-options {
+    grid-template-columns: 1fr;
+  }
+
+  .tb-header-actions {
+    width: 100%;
+  }
+
+  .tb-header-actions button {
+    flex: 1;
+  }
+
+  .tb-panel-heading {
+    align-items: flex-start;
+  }
+}
